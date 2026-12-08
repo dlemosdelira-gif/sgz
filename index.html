@@ -1495,6 +1495,7 @@ function renderDocs(){
             '<span><b>WA:</b> '+sc2+'/'+mats.length+'</span>'+
             '<span><b>Email:</b> '+sc2e+'/'+mats.length+'</span>'+
           '</div>'+
+          buildAiSavedHtml(d,di)+
           buildTimelineHtml(d.name)+
           si+
           buildAgendaHtml(d.name, di)+
@@ -4156,8 +4157,9 @@ function openAiModal(di){
   document.getElementById('aiOvTitle').textContent='🤖 '+(d?tc(d.name):'Análise de perfil');
   document.getElementById('ai_notas').value=(cExtra[d.name]||{}).notas||'';
   document.getElementById('ai_pasteResult').value='';
-  document.getElementById('aiResultBox').style.display='none';
-  document.getElementById('aiResultContent').textContent='';
+  var _sv=(cExtra[d.name]||{}).aiResult;
+  document.getElementById('aiResultBox').style.display=_sv&&_sv.text?'block':'none';
+  document.getElementById('aiResultContent').textContent=_sv&&_sv.text?_sv.text:'';
   document.getElementById('ai_runBtn').disabled=false;
   document.getElementById('ai_runBtn').textContent='🤖 Analisar perfil (automático)';
   document.getElementById('aiOv').classList.add('on');
@@ -4225,6 +4227,33 @@ function useAiPastedResult(){
   if(!txt){alert('Cole a resposta da IA no campo acima primeiro.');return;}
   document.getElementById('aiResultBox').style.display='block';
   document.getElementById('aiResultContent').textContent=txt;
+  saveAiResult(txt);
+}
+function saveAiResult(txt){
+  if(_aiDi<0||!txt)return;
+  var d=docs[parseInt(_aiDi)];if(!d)return;
+  if(!cExtra[d.name])cExtra[d.name]={};
+  cExtra[d.name].aiResult={text:txt,date:new Date().toISOString()};
+  persist();
+  renderDocs();
+}
+function clearAiResult(di){
+  var d=docs[parseInt(di)];if(!d||!cExtra[d.name])return;
+  if(!confirm('Apagar a análise salva deste médico?'))return;
+  delete cExtra[d.name].aiResult;
+  persist();renderDocs();
+}
+function buildAiSavedHtml(d,di){
+  var r=(cExtra[d.name]||{}).aiResult;
+  if(!r||!r.text)return '';
+  return '<div style="border-top:1px solid #f0f0f5;padding:10px 14px;">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'+
+      '<div style="flex:1;font-size:11px;font-weight:700;color:#6d28d9;text-transform:uppercase;letter-spacing:.5px;">🤖 Análise da IA <span style="color:#aaa;font-weight:500;text-transform:none;">· '+fmtDate(r.date)+'</span></div>'+
+      '<button style="font-size:10px;background:none;border:1px solid #ddd;border-radius:6px;padding:2px 7px;color:#888;cursor:pointer;" onclick="event.stopPropagation();openAiModal('+di+')">🔄 refazer</button>'+
+      '<button style="font-size:10px;background:none;border:1px solid #ddd;border-radius:6px;padding:2px 7px;color:#888;cursor:pointer;" onclick="event.stopPropagation();clearAiResult('+di+')">🗑️</button>'+
+    '</div>'+
+    '<div style="font-size:13px;line-height:1.55;color:#1c1c1e;background:#faf9ff;border:1px solid #ede9fe;border-radius:10px;padding:10px 12px;white-space:pre-wrap;">'+esc(r.text)+'</div>'+
+  '</div>';
 }
 
 // Retry curto só para falhas transitórias do lado do servidor (sobrecarga/instabilidade).
@@ -4332,6 +4361,7 @@ function runAiAnalysis(){
 
   ai_call(prompt).then(function(res){
     resultEl.textContent=res.text||'Sem resposta da IA.';
+    if(res.text)saveAiResult(res.text);
     btn.disabled=false;btn.textContent='🔄 Analisar novamente';
   }).catch(function(e){
     resultEl.textContent='❌ Erro ao consultar a IA automaticamente:\n'+(e&&e.message?e.message:e)+'\n\nUse o caminho manual abaixo: copie o prompt e cole em qualquer IA.';
