@@ -374,6 +374,7 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
       <option value="cidade">Ordenar: Cidade</option>
       <option value="potencial">Ordenar: Potencial</option>
     </select>
+    <button class="ctrl-btn" onclick="openKeepModal()">🗒️ Importar Keep</button>
     <button class="ctrl-btn" onclick="exportCSV()">📥 CSV Médicos</button>
     <button class="ctrl-btn" onclick="exportAllCSV()">📦 CSV Tudo</button>
     <button class="ctrl-btn primary" onclick="exportJSON()">💾 Backup</button>
@@ -659,7 +660,7 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
     <div style="padding:14px;display:flex;flex-direction:column;gap:14px;">
 
       <div class="field" style="margin:0;">
-        <label>Notas de conversas (cole aqui do Google Keep ou onde anotar)</label>
+        <label>Notas extras para a análise (as conversas registradas no perfil já entram automaticamente)</label>
         <textarea id="ai_notas" placeholder="Cole aqui suas anotações de conversas com o médico..." style="min-height:110px;font-size:14px;line-height:1.5;" onblur="saveDocNotas()"></textarea>
       </div>
 
@@ -1495,6 +1496,7 @@ function renderDocs(){
             '<span><b>WA:</b> '+sc2+'/'+mats.length+'</span>'+
             '<span><b>Email:</b> '+sc2e+'/'+mats.length+'</span>'+
           '</div>'+
+          buildConversasHtml(d,di)+
           buildAiSavedHtml(d,di)+
           buildTimelineHtml(d.name)+
           si+
@@ -4192,7 +4194,7 @@ function _aiBuildContext(d){
     'Potencial: '+(d.pot||'—')+' · Score: '+sc+'pts',
     flags.length?'Marcadores: '+flags.join(', '):'',
     f2fResumo?'Últimas visitas F2F:\n'+f2fResumo:'Sem histórico de visitas F2F registrado.',
-    notas?'Notas de conversas do representante:\n'+notas:'Sem notas de conversas registradas.'
+    (convAiText(d,8)||notas)?'Notas de conversas do representante (mais recentes primeiro):\n'+[convAiText(d,8),notas].filter(Boolean).join('\n\n'):'Sem notas de conversas registradas.'
   ].filter(Boolean).join('\n\n');
 }
 function _aiBuildPrompt(d){
@@ -5159,6 +5161,312 @@ function renderCalc(){
   document.getElementById('calcResults').innerHTML=html;
 }
 
+
+
+// ══════════ CONVERSAS (notas de visita) + IMPORTAÇÃO DO GOOGLE KEEP ══════════
+// cExtra[médico].conversas = [{id,date:'YYYY-MM-DD',quem,temp,texto,campos?,origem:'keep'|'app'}]  (mais recente primeiro)
+// cExtra[médico].keepPerfil = texto de cabeçalho da nota do Keep (cargo, secretária, agenda...)
+var KEEP_LABEL='contatos hemato';
+var CONV_CAMPOS=[
+  {k:'cenario',lbl:'CENÁRIO',ph:'Contexto: o que ele contou, momento do serviço, mudanças na equipe, concorrência...'},
+  {k:'pax',lbl:'PAX',ph:'Pacientes: quantos ativos, qual esquema, como estão indo, casos em vista...'},
+  {k:'acesso',lbl:'ACESSO',ph:'Convênio/plano, barreiras para prescrever, distribuidora, farmácia...'},
+  {k:'pedidos',lbl:'PEDIDOS / EVENTO',ph:'Material, caso clínico, evento, palestra, treinamento que ele pediu ou sugeriu...'},
+  {k:'proximo',lbl:'PRÓXIMO PASSO',ph:'O que combinamos e quando voltar (ex.: enviar estudo X, retornar em 15 dias)...'},
+  {k:'obs',lbl:'OBSERVAÇÕES',ph:'Qualquer outra coisa...'}
+];
+var _convDi=-1,_convId=null,_convTemp='';
+
+function _kNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+function _kTokens(s){return _kNorm(s).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);}
+var _K_STOP={dr:1,dra:1,de:1,da:1,do:1,das:1,dos:1,e:1,comentarios:1,comentario:1,farmaceutico:1,farmaceutica:1,comprador:1,compradora:1};
+function keepNameTokens(title){
+  var t=String(title||'').replace(/\[[^\]]*\]/g,' ').replace(/\bCRM\b.*$/i,' ').replace(/\s-\s.*$/,' ');
+  return _kTokens(t).filter(function(w){return !_K_STOP[w];});
+}
+function keepMatchDocs(title,docList){
+  var toks=keepNameTokens(title);
+  var crm=(String(title||'').match(/\b([A-Z]{2}\d{6,7})\b/)||[])[1];
+  if(crm){var byCrm=docList.map(function(d,i){return{d:d,i:i};}).filter(function(x){return x.d.crm&&x.d.crm.toUpperCase()===crm;});if(byCrm.length===1)return [byCrm[0].i];}
+  if(!toks.length)return [];
+  var out=[];
+  docList.forEach(function(d,i){
+    var dt=_kTokens(d.name);
+    if(toks.every(function(t){return dt.indexOf(t)>=0;}))out.push(i);
+  });
+  if(out.length||toks.length<2)return out;
+  // 2ª tentativa: 1º nome igual e demais nomes com até 1 letra de diferença (ex.: Atahyde/Athayde)
+  docList.forEach(function(d,i){
+    var dt=_kTokens(d.name);
+    if(dt[0]!==toks[0])return;
+    if(toks.slice(1).every(function(t){return dt.some(function(x){return x===t||(t.length>=5&&_kLev1(x,t));});}))out.push(i);
+  });
+  return out;
+}
+function _kLev1(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  var i=0,j=0,diff=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue;}
+    if(++diff>1)return false;
+    if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++;}
+  }
+  return diff+(a.length-i)+(b.length-j)<=1;
+}
+var _K_DATE=/^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?!\d)\s*(.*)$/;
+function keepParseNote(text,editedUsec,createdUsec){
+  var lines=String(text||'').replace(/\r/g,'').split('\n');
+  var anchor=editedUsec?new Date(Number(editedUsec)/1000):new Date();
+  var head=[],pre=[],entries=[],cur=null,prevBlank=true,seenSep=false;
+  lines.forEach(function(l){
+    if(/^\s*(_{3,}|-{6,})\s*$/.test(l)){seenSep=true;prevBlank=true;return;}
+    var m=l.match(_K_DATE);
+    var isDate=m&&prevBlank&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12&&(!m[4]||!/^\d/.test(m[4]));
+    if(isDate){
+      var yy=m[3]?(m[3].length===2?2000+(+m[3]):+m[3]):null;
+      var quem=(m[4]||'').replace(/^c\/\s*/i,'').trim();
+      cur={day:+m[1],mon:+m[2],year:yy,quem:quem,lines:[]};
+      entries.push(cur);
+    }else if(cur){cur.lines.push(l);}
+    else (seenSep?pre:head).push(l);
+    prevBlank=!l.trim();
+  });
+  // inferir o ano das datas sem ano: as notas são escritas da mais recente para a mais antiga
+  var minYear=createdUsec?new Date(Number(createdUsec)/1000).getFullYear():0;
+  var prev=null,prevYear=anchor.getFullYear();
+  entries.forEach(function(e){
+    var y=e.year;
+    if(!y){
+      y=prevYear;
+      var d=new Date(y,e.mon-1,e.day);
+      if(prev){if(d.getTime()-prev.getTime()>60*864e5)y--;}  // salto grande para frente = virou o ano (notas vão do mais novo ao mais antigo)
+      else if(d.getTime()>anchor.getTime()+7*864e5)y--;
+    }
+    if(!e.year&&minYear&&y<minYear)y=minYear;
+    e.year=y;prevYear=y;prev=new Date(y,e.mon-1,e.day);
+  });
+  var res=entries.map(function(e){
+    var texto=e.lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    var date=e.year+'-'+String(e.mon).padStart(2,'0')+'-'+String(e.day).padStart(2,'0');
+    return{date:date,quem:e.quem,texto:texto};
+  }).filter(function(e){return e.texto||e.quem;});
+  var clean=function(a){return a.join('\n').replace(/\n{3,}/g,'\n\n').trim();};
+  var perfil=clean(head),preTxt=clean(pre);
+  if(preTxt){
+    // texto sem data depois do cabeçalho: vira uma conversa (data de criação da nota) se tiver conteúdo real
+    var real=preTxt.replace(/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 \/\-]{1,40}:\s*$/gm,'').replace(/\s+/g,' ').trim();
+    if(!res.length&&real.length>=15){
+      var cd=createdUsec?new Date(Number(createdUsec)/1000):anchor;
+      res.push({date:cd.getFullYear()+'-'+String(cd.getMonth()+1).padStart(2,'0')+'-'+String(cd.getDate()).padStart(2,'0'),quem:'',texto:preTxt,semData:true});
+    }else if(res.length)perfil=(perfil?perfil+'\n\n':'')+preTxt;
+  }
+  return{perfil:perfil,entries:res};
+}
+function convMakeId(date,texto){
+  var s=date+'|'+_kNorm(texto).replace(/\s+/g,' ').slice(0,120),h=5381;
+  for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;
+  return 'c'+date.replace(/-/g,'')+(h>>>0).toString(36);
+}
+function convSort(arr){arr.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});return arr;}
+
+// ── Perfil: lista de conversas ──
+function convFmtDate(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';}
+function convRichText(t){
+  return esc(t).replace(/(^|\n)(CEN[ÁA]RIO|PAX|ACESSO|CANAL|EVENTO|PEDIDOS?(?: \/ EVENTO)?|PR[ÓO]XIMO PASSO|OBSERVA[ÇC][ÕO]ES|DECISOR[^:\n]*|DISTRIBUIDORA|TREINAMENTO[^:\n]*|PAX ATIVOS)\s*:/g,'$1<b style="color:#6d28d9;">$2:</b>');
+}
+function buildConversasHtml(d,di){
+  var ad=cExtra[d.name]||{},list=convSort((ad.conversas||[]).slice());
+  var perfil=ad.keepPerfil?'<div style="font-size:12px;color:#555;background:#f8f7ff;border-radius:8px;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap;line-height:1.5;">📌 '+esc(ad.keepPerfil)+'</div>':'';
+  var rows='';
+  list.forEach(function(c,i){
+    var ico={up:'🔥',mid:'😐',down:'🧊'}[c.temp]||'';
+    var hid=i>=3?' class="conv-extra" style="display:none;"':'';
+    rows+='<div'+hid+'><div style="padding:8px 0;border-bottom:1px solid #f0f0f5;">'+
+      '<div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#999;margin-bottom:3px;">'+
+        '<b style="color:#444;">'+convFmtDate(c.date)+'</b>'+(ico?'<span>'+ico+'</span>':'')+(c.quem?'<span>· com '+esc(c.quem)+'</span>':'')+(c.origem==='keep'?'<span style="font-size:10px;color:#bbb;">Keep</span>':'')+
+        '<span style="margin-left:auto;display:flex;gap:4px;">'+
+          '<button style="font-size:10px;background:none;border:1px solid #ddd;border-radius:6px;padding:1px 6px;color:#888;cursor:pointer;" onclick="event.stopPropagation();openConvModal('+di+',\''+c.id+'\')">✏️</button>'+
+          '<button style="font-size:10px;background:none;border:1px solid #ddd;border-radius:6px;padding:1px 6px;color:#888;cursor:pointer;" onclick="event.stopPropagation();delConv('+di+',\''+c.id+'\')">🗑️</button>'+
+        '</span>'+
+      '</div>'+
+      '<div style="font-size:13px;line-height:1.5;color:#1c1c1e;white-space:pre-wrap;">'+convRichText(c.texto)+'</div>'+
+    '</div></div>';
+  });
+  if(list.length>3)rows+='<button class="ctrl-btn" style="margin-top:6px;font-size:11px;" onclick="event.stopPropagation();var b=this,x=b.parentNode.querySelectorAll(\'.conv-extra\'),s=x[0]&&x[0].style.display===\'none\';for(var i=0;i<x.length;i++)x[i].style.display=s?\'\':\'none\';b.textContent=s?\'Mostrar menos\':\'Ver todas ('+list.length+')\';">Ver todas ('+list.length+')</button>';
+  if(!list.length&&!perfil)rows='<div style="font-size:12px;color:#aaa;padding:4px 0;">Nenhuma conversa registrada ainda.</div>';
+  return '<div style="border-top:1px solid #f0f0f5;padding:10px 14px;">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'+
+      '<div style="flex:1;font-size:11px;font-weight:700;color:#6d28d9;text-transform:uppercase;letter-spacing:.5px;">💬 Conversas'+(list.length?' ('+list.length+')':'')+'</div>'+
+      '<button class="ctrl-btn primary" style="font-size:11px;" onclick="event.stopPropagation();openConvModal('+di+')">+ Nova nota</button>'+
+    '</div>'+perfil+rows+
+  '</div>';
+}
+
+// ── Modal: nova nota de visita ──
+function _convModalEnsure(){
+  if(document.getElementById('convOv'))return;
+  var el=document.createElement('div');el.className='ov';el.id='convOv';
+  el.innerHTML='<div class="modal" style="max-height:92vh;overflow:auto;">'+
+    '<div class="mhd"><h2 id="convTitle">Nota de visita</h2><button onclick="closeConvModal()">×</button></div>'+
+    '<div class="f2"><div class="field"><label>Data</label><input type="date" id="cv_date"></div>'+
+    '<div class="field"><label>Com quem (opcional)</label><input id="cv_quem" placeholder="ex.: Dudu" autocomplete="off"></div></div>'+
+    '<div class="field"><label>Como saiu a conversa?</label><div style="display:flex;gap:8px;">'+
+      '<button type="button" class="ctrl-btn" data-t="up" onclick="setConvTemp(\'up\')">🔥 Avançou</button>'+
+      '<button type="button" class="ctrl-btn" data-t="mid" onclick="setConvTemp(\'mid\')">😐 Neutro</button>'+
+      '<button type="button" class="ctrl-btn" data-t="down" onclick="setConvTemp(\'down\')">🧊 Recuou</button></div></div>'+
+    '<div id="cv_fields"></div>'+
+    '<div class="brow"><button class="bcanc" onclick="closeConvModal()">Cancelar</button><button class="bsave" onclick="saveConv()">Salvar</button></div>'+
+  '</div>';
+  document.body.appendChild(el);
+}
+function setConvTemp(t){
+  _convTemp=(_convTemp===t)?'':t;
+  document.querySelectorAll('#convOv [data-t]').forEach(function(b){
+    var on=b.getAttribute('data-t')===_convTemp;
+    b.classList.toggle('primary',on);
+  });
+}
+function openConvModal(di,id){
+  _convModalEnsure();
+  var d=docs[parseInt(di)];if(!d)return;
+  _convDi=parseInt(di);_convId=id||null;
+  var ad=cExtra[d.name]||{},c=null;
+  if(id)(ad.conversas||[]).forEach(function(x){if(x.id===id)c=x;});
+  document.getElementById('convTitle').textContent=(id?'Editar nota · ':'Nova nota · ')+tc(d.name);
+  document.getElementById('cv_date').value=c?c.date:new Date().toISOString().slice(0,10);
+  document.getElementById('cv_quem').value=c?(c.quem||''):'';
+  _convTemp='';setConvTemp(c&&c.temp?c.temp:'');
+  var campos=c&&c.campos?c.campos:(c?{obs:c.texto}:{});
+  var h='';
+  CONV_CAMPOS.forEach(function(f){
+    var rows=(c&&!c.campos&&f.k==='obs')?8:2;
+    h+='<div class="field"><label>'+f.lbl+'</label><textarea id="cv_'+f.k+'" rows="'+rows+'" placeholder="'+esc(f.ph)+'" style="min-height:'+(rows>2?150:56)+'px;font-size:14px;line-height:1.5;">'+esc(campos[f.k]||'')+'</textarea></div>';
+  });
+  document.getElementById('cv_fields').innerHTML=h;
+  document.getElementById('convOv').classList.add('on');
+}
+function closeConvModal(){var e=document.getElementById('convOv');if(e)e.classList.remove('on');_convDi=-1;_convId=null;}
+function saveConv(){
+  var d=docs[_convDi];if(!d)return;
+  var date=document.getElementById('cv_date').value;
+  if(!date){alert('Informe a data da visita.');return;}
+  var campos={},parts=[];
+  CONV_CAMPOS.forEach(function(f){
+    var v=document.getElementById('cv_'+f.k).value.trim();
+    if(v){campos[f.k]=v;parts.push(f.k==='obs'?v:f.lbl+': '+v);}
+  });
+  var quem=document.getElementById('cv_quem').value.trim();
+  if(!parts.length&&!quem&&!_convTemp){alert('Escreva ao menos um campo da nota.');return;}
+  if(!cExtra[d.name])cExtra[d.name]={};
+  var ad=cExtra[d.name];if(!ad.conversas)ad.conversas=[];
+  var texto=parts.join('\n\n');
+  var entry={id:_convId||convMakeId(date,texto+Date.now()),date:date,quem:quem,temp:_convTemp,texto:texto,campos:campos,origem:'app'};
+  var found=false;
+  ad.conversas=ad.conversas.map(function(x){if(x.id===_convId){found=true;entry.origem=x.origem||'app';return entry;}return x;});
+  if(!found)ad.conversas.push(entry);
+  convSort(ad.conversas);
+  persist();closeConvModal();renderDocs();
+}
+function delConv(di,id){
+  var d=docs[parseInt(di)];if(!d||!cExtra[d.name])return;
+  if(!confirm('Apagar esta nota?'))return;
+  cExtra[d.name].conversas=(cExtra[d.name].conversas||[]).filter(function(x){return x.id!==id;});
+  persist();renderDocs();
+}
+function convAiText(d,max){
+  var list=convSort(((cExtra[d.name]||{}).conversas||[]).slice()).slice(0,max||8);
+  return list.map(function(c){return '['+convFmtDate(c.date)+(c.quem?' · com '+c.quem:'')+(c.temp?' · '+({up:'avançou',mid:'neutro',down:'recuou'}[c.temp]):'')+']\n'+c.texto;}).join('\n\n');
+}
+
+// ── Importação do Google Keep (Takeout) ──
+var _keepItems=[];
+function _keepModalEnsure(){
+  if(document.getElementById('keepOv'))return;
+  var el=document.createElement('div');el.className='ov';el.id='keepOv';
+  el.innerHTML='<div class="modal" style="max-height:92vh;max-width:640px;overflow:auto;">'+
+    '<div class="mhd"><h2>📥 Importar notas do Google Keep</h2><button onclick="closeKeepModal()">×</button></div>'+
+    '<div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:12px;">'+
+      '<div style="font-size:12px;color:#666;line-height:1.6;">No Google Takeout, exporte o Keep e extraia o .zip. Aqui, escolha a <b>pasta Keep</b> (ou selecione todos os arquivos .json). Só entram notas com a etiqueta <b>CONTATOS Hemato</b>; cada nota é ligada ao médico pelo nome, e cada data vira uma conversa no perfil. Reimportar não duplica.</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
+        '<button class="ctrl-btn primary" onclick="document.getElementById(\'keepDir\').click()">📁 Escolher pasta Keep</button>'+
+        '<button class="ctrl-btn" onclick="document.getElementById(\'keepFiles\').click()">📄 Escolher arquivos .json</button>'+
+      '</div>'+
+      '<input type="file" id="keepDir" webkitdirectory multiple style="display:none" onchange="keepLoadFiles(this.files)">'+
+      '<input type="file" id="keepFiles" accept=".json,application/json" multiple style="display:none" onchange="keepLoadFiles(this.files)">'+
+      '<div id="keepPrev"></div>'+
+    '</div></div>';
+  document.body.appendChild(el);
+}
+function openKeepModal(){_keepModalEnsure();document.getElementById('keepPrev').innerHTML='';_keepItems=[];document.getElementById('keepOv').classList.add('on');}
+function closeKeepModal(){var e=document.getElementById('keepOv');if(e)e.classList.remove('on');}
+function keepLoadFiles(fl){
+  var files=[].slice.call(fl||[]).filter(function(f){return /\.json$/i.test(f.name);});
+  var prev=document.getElementById('keepPrev');
+  if(!files.length){prev.innerHTML='<div style="color:#c0392b;font-size:12px;">Nenhum arquivo .json encontrado.</div>';return;}
+  prev.innerHTML='<div style="font-size:12px;color:#888;">Lendo '+files.length+' arquivos...</div>';
+  Promise.all(files.map(function(f){return f.text().then(function(t){try{return JSON.parse(t);}catch(e){return null;}});})).then(function(notes){
+    _keepItems=[];
+    notes.forEach(function(n){
+      if(!n||n.isTrashed)return;
+      var labs=(n.labels||[]).map(function(l){return _kNorm(l.name);});
+      if(labs.indexOf(KEEP_LABEL)<0)return;
+      var p=keepParseNote(n.textContent||'',n.userEditedTimestampUsec,n.createdTimestampUsec);
+      var m=keepMatchDocs(n.title||'',docs);
+      var toks=keepNameTokens(n.title||'');
+      // só liga sozinho com 1 candidato e pelo menos 2 nomes batendo (1º nome sozinho é ambíguo)
+      var auto=m.length===1&&toks.length>=2;
+      _keepItems.push({title:(n.title||'(sem título)').trim(),perfil:p.perfil,entries:p.entries,sel:auto?m[0]:-1,amb:m.length>0&&!auto,cand:m});
+    });
+    keepRenderPreview();
+  });
+}
+function keepRenderPreview(){
+  var prev=document.getElementById('keepPrev');
+  if(!_keepItems.length){prev.innerHTML='<div style="color:#c0392b;font-size:12px;">Nenhuma nota com a etiqueta "CONTATOS Hemato" nesses arquivos.</div>';return;}
+  var sorted=docs.map(function(d,i){return{n:tc(d.name),i:i};}).sort(function(a,b){return a.n.localeCompare(b.n,'pt-BR');});
+  var allOpts=sorted.map(function(o){return '<option value="'+o.i+'">'+esc(o.n)+'</option>';}).join('');
+  var ok=_keepItems.filter(function(x){return x.sel>=0;}).length;
+  var h='<div style="font-size:12px;margin-bottom:8px;"><b>'+_keepItems.length+'</b> notas encontradas · <b style="color:#059669;">'+ok+'</b> ligadas a um médico automaticamente · <b style="color:#b45309;">'+(_keepItems.length-ok)+'</b> para você conferir (ou ignorar).</div>';
+  h+='<div style="max-height:46vh;overflow:auto;border:1px solid #eee;border-radius:10px;">';
+  _keepItems.forEach(function(it,i){
+    var st=it.sel>=0?'✅':(it.amb?'❓':'⚠️');
+    h+='<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f3f3f6;font-size:12px;">'+
+      '<span>'+st+'</span>'+
+      '<span style="flex:1;min-width:0;"><b>'+esc(it.title.replace(/^\s*Coment[áa]rios\s*\|\s*/i,''))+'</b><br><span style="color:#999;">'+it.entries.length+' conversa(s)'+(it.amb?' · confirme o médico (só o 1º nome bate ou há mais de um)':'')+'</span></span>'+
+      '<select style="max-width:48%;font-size:12px;" onchange="_keepItems['+i+'].sel=parseInt(this.value)">'+
+        '<option value="-1">— ignorar —</option>'+
+        (it.cand.length&&it.sel<0?'<optgroup label="Sugestões">'+it.cand.map(function(ci){return '<option value="'+ci+'">'+esc(tc(docs[ci].name))+'</option>';}).join('')+'</optgroup>':'')+
+        allOpts.replace('value="'+it.sel+'"','value="'+it.sel+'" selected')+'</select>'+
+    '</div>';
+  });
+  h+='</div><button class="ctrl-btn primary" style="width:100%;margin-top:10px;" onclick="keepApply()" id="keepApplyBtn">✅ Importar</button>';
+  prev.innerHTML=h;
+}
+function keepApply(){
+  var nNotes=0,nConv=0;
+  _keepItems.forEach(function(it){
+    if(it.sel<0)return;
+    var d=docs[it.sel];if(!d)return;
+    if(!cExtra[d.name])cExtra[d.name]={};
+    var ad=cExtra[d.name];if(!ad.conversas)ad.conversas=[];
+    var have={};ad.conversas.forEach(function(c){have[c.id]=1;});
+    var added=0;
+    it.entries.forEach(function(e){
+      var id=convMakeId(e.date,e.texto);
+      if(have[id])return;
+      ad.conversas.push({id:id,date:e.date,quem:e.quem,temp:'',texto:e.texto,origem:'keep'});
+      have[id]=1;added++;
+    });
+    if(it.perfil){
+      if(!ad.keepPerfil)ad.keepPerfil=it.perfil;
+      else if(ad.keepPerfil.indexOf(it.perfil)<0)ad.keepPerfil+='\n\n'+it.perfil;
+    }
+    convSort(ad.conversas);
+    nNotes++;nConv+=added;
+  });
+  persist();renderDocs();closeKeepModal();
+  alert('✅ '+nConv+' conversa(s) importada(s) em '+nNotes+' médico(s).');
+}
 
 </script>
 </body>’
