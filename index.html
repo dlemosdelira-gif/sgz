@@ -108,7 +108,6 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
 .ccard-sub{font-size:11px;color:#888;margin-top:3px;}
 .ccard-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
 .cscore-box{text-align:center;}
-.cscore-audit{font-size:13px;font-weight:700;color:#aaa;line-height:1;}
 .cscore-total{font-size:22px;font-weight:700;color:#6d28d9;line-height:1;margin-top:2px;}
 .cscore-lbl{font-size:9px;color:#aaa;margin-top:1px;}
 .cscore-delta{font-size:11px;font-weight:700;padding:2px 6px;border-radius:8px;align-self:flex-start;margin-top:4px;}
@@ -228,12 +227,6 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
 .empty{text-align:center;padding:50px 20px;color:#888;font-size:14px;}
 .score-section-label{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px;}
 
-/* MODAL AUDITORIA */
-.audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
-.audit-field label{display:block;font-size:11px;font-weight:700;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
-.audit-field input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #ddd;font-size:15px;background:#f9f9f9;outline:none;font-family:-apple-system,sans-serif;}
-.audit-preview{background:#f5f3ff;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12px;color:#4c1d95;line-height:1.6;}
-.audit-preview b{font-size:13px;}
 
 /* CSV IMPORT MODAL */
 .csv-info{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px 13px;font-size:12px;color:#166534;line-height:1.6;margin-bottom:12px;}
@@ -489,12 +482,8 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
     <div class="conta-filter-row">
       <select id="contaSort" onchange="renderContas()">
         <option value="score">↓ Score total</option>
-        <option value="scoreAudit">↓ Score auditoria</option>
         <option value="nome">A–Z Nome</option>
-        <option value="mat">↓ MAT</option>
-        <option value="ytd">↓ YTD</option>
         <option value="investimento">↓ Investimento</option>
-        <option value="ritmo">↓ Ritmo YTD/MAT</option>
       </select>
       <select id="contaPrio" onchange="renderContas()">
         <option value="">Todas prioridades</option>
@@ -502,13 +491,6 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
         <option value="Prioridade Alta">🟠 Alta</option>
         <option value="Prioridade Média">🟡 Média</option>
         <option value="Monitoramento">⚪ Monitoramento</option>
-      </select>
-      <select id="contaProd" onchange="renderContas()">
-        <option value="">Todos produtos</option>
-        <option value="sarclisa">💜 Só com Sarclisa</option>
-        <option value="dalinvi">💙 Só com Dalinvi</option>
-        <option value="both">⚡ Sarclisa + Dalinvi</option>
-        <option value="none">— Sem dado OncoTracking</option>
       </select>
     </div>
     <div id="contaList"></div>
@@ -851,12 +833,6 @@ body{font-family:-apple-system,sans-serif;background:#f2f2f7;color:#1c1c1e;font-
         <option value="Prioridade Máxima">🔴 Máxima</option>
       </select>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div class="field"><label>Tamanho (1-5)</label><input id="nc_tam" type="number" min="1" max="5" value="2"></div>
-      <div class="field"><label>Momento (1-5)</label><input id="nc_mom" type="number" min="1" max="5" value="2"></div>
-      <div class="field"><label>Pot.Estratégico (1-5)</label><input id="nc_pot" type="number" min="1" max="5" value="2"></div>
-      <div class="field"><label>Espaço (1-5)</label><input id="nc_esp" type="number" min="1" max="5" value="2"></div>
-    </div>
     <div class="brow">
       <button class="bcanc" onclick="closeNewContaModal()">Cancelar</button>
       <button class="bsave" onclick="saveNewConta()">Salvar</button>
@@ -898,8 +874,8 @@ var MATS_DEF=[{name:"HD7 – Caso clínico (indução TE)",msg:"Olá!\n\nUm pont
 var DOCS_DEF=[{"name":"ALESSANDRA DA COSTA KILER CHIQUITO","crm":"SP0097010","pot":"C","phone":"19-99219-9293","city":"ARARAS","conta":"UNIMED Araras","esp":"Hematologia (BR)"},{"name":"ALINE SHIRATA","crm":"SP0066559","pot":"C","phone":"11-99190-9023","city":"SOROCABA","conta":"Centro de Hematologia Sorocaba","esp":"Farmacia (BR)"},{"name":"AMAURI GUIMARAES BARREIRO","crm":"MG0016661","pot":"C","phone":"35-98805-3242","city":"POÇOS DE CALDAS","conta":"UNIMED Poços de Caldas","esp":"Hematologia (BR)"},{"name":"ANA CLAUDIA CHIARI","crm":"SP0091141","pot":"C","phone":"11-97497-9698","city":"SALTO","conta":"UNIMED Salto Itu","esp":"Hematologia (BR)"},{"name":"ANA GABRIELA POVEDA BISMARA","crm":"SP0155612","pot":"C","phone":"15-97401-0226","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"ANA PAULA VAZ DE CARVALHO","crm":"SP0124222","pot":"C","phone":"15-99837-9898","city":"SOROCABA","conta":"Clínica Devita","esp":"Hematologia (BR)"},{"name":"ANDREZA LAMONICA","crm":"SP0170196","pot":"B","phone":"14-99757-2922","city":"CAMPINAS","conta":"Vera Cruz","esp":"Hematologia (BR)"},{"name":"ANTONIO PAULO SERVANTES","crm":"SP0120597","pot":"B","phone":"11-99658-9732","city":"BRAGANÇA PAULISTA","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"ARIELLA CASSIA DE MOURA","crm":"SP0144898","pot":"B","phone":"15-98117-1088","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"ARLETE DELFINA MARQUES MAIA","crm":"MS0001781","pot":"C","phone":"67-99983-2782","city":"CAMPO GRANDE","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"BARBARA DE CAMPOS","crm":"SP0050377","pot":"C","phone":"19-99896-2012","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Farmacia (BR)"},{"name":"BEATRIZ ESPERANCA DE LEO TEDDE","crm":"MS0011076","pot":"B","phone":"67-98185-1289","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Hematologia (BR)"},{"name":"BIANCA RUIZ LIMA","crm":"MS0014139","pot":"B","phone":"17-99627-2767","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Hematologia (BR)"},{"name":"BIANCA ZOCCA MOREIRA CALVILHO","crm":"SP0122878","pot":"C","phone":"11-98647-0067","city":"SOROCABA","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"BRUNA ADOLFO MESTIERI","crm":"SP0131046","pot":"B","phone":"11-96343-0217","city":"SALTO","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"CAMILA ALMEIDA DO AMARAL KRUZICH","crm":"SP0170850","pot":"A","phone":"19-98127-1677","city":"PIRACICABA","conta":"UNIMED Piracicaba","esp":"Hematologia (BR)"},{"name":"CAMILA GALATI ARAUJO","crm":"SP0139517","pot":"A","phone":"19-99203-0783","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"CAMILA HELENA GONZAGA DA SILVA","crm":"SP0185490","pot":"C","phone":"11-97054-4955","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"CAMILLA DELFINO DOS SANTOS","crm":"SP0120589","pot":"A","phone":"19-99210-5299","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"CAMILLA MARIA DE ALENCAR SARAIVA","crm":"SP0186160","pot":"A","phone":"19-93861-5507","city":"JUNDIAÍ","conta":"UNIMED Jundiaí","esp":"Hematologia (BR)"},{"name":"CARLOS EDUARDO ENGEL VELANO","crm":"MG0038289","pot":"C","phone":"35-98855-9623","city":"POÇOS DE CALDAS","conta":"CIOP","esp":"Hematologia (BR)"},{"name":"CARLOS WILSON DE ALENCAR CANO","crm":"MS0010775","pot":"B","phone":"67-99298-6769","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Hematologia (BR)"},{"name":"CELSO RICARDO MARCONDES DOS SANTOS","crm":"SP0133318","pot":"C","phone":"19-99779-2759","city":"MOGI MIRIM","conta":"UNIMED Baixa Mogiana","esp":"Hematologia (BR)"},{"name":"CHRISTIANE HATSUE NATORI","crm":"MS0005859","pot":"B","phone":"67-99931-4884","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Hematologia (BR)"},{"name":"CLAUDIA HELENA RUBI IVAN CARNIELLI","crm":"SP0086931","pot":"C","phone":"19-99765-0337","city":"AMERICANA","conta":"UNIMED Americana","esp":"Hematologia (BR)"},{"name":"CLAUDIA MARIANA SOARES ASSATO","crm":"SP0080136","pot":"C","phone":"","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"CLAUDIA TERESA DE OLIVEIRA","crm":"SP0079679","pot":"C","phone":"14-98111-3156","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"CLAUDIO RENATO CUNHA FREIRE","crm":"SP0165149","pot":"C","phone":"19-98428-4249","city":"PIRACICABA","conta":"HFC","esp":"Hematologia (BR)"},{"name":"DANIEL SALAS STEINBAUM","crm":"MS0006995","pot":"B","phone":"67-98186-6162","city":"DOURADOS","conta":"CASSEMS","esp":"Hematologia (BR)"},{"name":"DEISE FERREIRA NANTES","crm":"MS0007182","pot":"B","phone":"67-99626-8780","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Hematologia (BR)"},{"name":"DENISE BITTENCOURT SIQUEIRA","crm":"MG0064853","pot":"C","phone":"14-98100-0879","city":"TRÊS CORAÇÕES","conta":"UNIMED Três Corações","esp":"Hematologia (BR)"},{"name":"DIRCEU EURILIO SILVA","crm":"MG0023077","pot":"C","phone":"35-99989-6568","city":"VARGINHA","conta":"UNIMED Varginha","esp":"Hematologia (BR)"},{"name":"EDER SANTANA NAVARRO","crm":"SP0163202","pot":"B","phone":"15-99148-4884","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"EDERSON ROBERTO DE MATTOS","crm":"SP0102054","pot":"B","phone":"14-99133-7515","city":"JAU","conta":"UNIMED Jaú","esp":"Hematologia (BR)"},{"name":"ELAINE RODRIGUEIRO BELINI","crm":"MS0005330","pot":"C","phone":"67-99918-0823","city":"DOURADOS","conta":"UNIMED Dourados","esp":"Farmacia (BR)"},{"name":"ELCIO FARIA","crm":"SP0072992","pot":"A","phone":"19-99269-5304","city":"LIMEIRA","conta":"UNIMED Limeira","esp":"Hematologia (BR)"},{"name":"EVENY CRISTINE LUNA DE OLIVEIRA","crm":"MS0003339","pot":"C","phone":"67-99886-2908","city":"CAMPO GRANDE","conta":"ITC","esp":"Hematologia (BR)"},{"name":"FABIO DE OLIVEIRA MARTIN","crm":"SP0105791","pot":"C","phone":"19-98210-1000","city":"INDAIATUBA","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"FABIO JOSE DELLA PIAZZA","crm":"SP0035390","pot":"C","phone":"19-99167-3832","city":"LIMEIRA","conta":"PHS","esp":"Hematologia (BR)"},{"name":"FAUSI PADILHA GONÇALVES","crm":"MS0003941","pot":"C","phone":"67-99629-0985","city":"DOURADOS","conta":"CASSEMS","esp":"Farmacia (BR)"},{"name":"FERNANDO VIEIRA PERICOLE DE SOUZA","crm":"SP0115806","pot":"A","phone":"19-99167-0235","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"GISLAINE BORBA OLIVEIRA","crm":"SP0077416","pot":"A","phone":"19-99111-3664","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"GIULIA MARIA HAKIM GOMES","crm":"SP0092755","pot":"C","phone":"15-99736-5649","city":"SOROCABA","conta":"Clínica Devita","esp":"Farmacia (BR)"},{"name":"GRAZZIELLA CURADO SIUFI","crm":"MS0003940","pot":"C","phone":"67-98136-4547","city":"CAMPO GRANDE","conta":"UNIMED Campo Grande","esp":"Hematologia (BR)"},{"name":"GUILHERME FELIPE DONNANGELO MARTINS","crm":"SP0141014","pot":"C","phone":"19-99720-1637","city":"MOGI GUAÇU","conta":"UNIMED Baixa Mogiana","esp":"Hematologia (BR)"},{"name":"GUSTAVO FERNANDO VERALDI ISMAEL","crm":"SP0111953","pot":"C","phone":"19-98328-3595","city":"RIO CLARO","conta":"UNIMED Rio Claro","esp":"Hematologia (BR)"},{"name":"ISOLMAR TADEU SCHETTERT","crm":"SP0077418","pot":"A","phone":"11-99204-0828","city":"BRAGANÇA PAULISTA","conta":"Rede D'Or","esp":"Hematologia (BR)"},{"name":"IVNA BALTAZAR FILGUEIRAS STUCCHI","crm":"SP0195674","pot":"C","phone":"19-98443-4272","city":"CAMPINAS","conta":"Oncocamp","esp":"Hematologia (BR)"},{"name":"JAIR ALVES BONFIM FILHO","crm":"MS0007667","pot":"B","phone":"67-98219-1787","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Hematologia (BR)"},{"name":"JAMILLE ELITA DE CASTRO CUNHA HERCULANI","crm":"SP0165407","pot":"C","phone":"11-98711-2081","city":"CAMPINAS","conta":"Vera Cruz","esp":"Hematologia (BR)"},{"name":"JIVIANE BEATRIZ CUNHA BARRETO DA SILVA","crm":"SP0130850","pot":"C","phone":"19-98207-2627","city":"CAMPINAS","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"JOAO GUILHERME MARTINS LUSVARGHI","crm":"MG0063578","pot":"C","phone":"35-99147-1807","city":"POÇOS DE CALDAS","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"JOAO PAULO MARQUES BIGHETTI","crm":"SP0081779","pot":"C","phone":"19-98105-3992","city":"LIMEIRA","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"JOAO VICTOR VEZALI COSTARDI","crm":"SP0182816","pot":"C","phone":"67-99985-5233","city":"MARILIA","conta":"UNIMED Marília","esp":"Hematologia (BR)"},{"name":"JULIANA COZADI COUSO ROIZ OLIVEIRA SEBODE","crm":"MG0059217","pot":"B","phone":"35-99896-6688","city":"VARGINHA","conta":"UNIMED Varginha","esp":"Hematologia (BR)"},{"name":"JULIANA LINO DE MATOS ROSA","crm":"SP0125303","pot":"C","phone":"11-98183-3301","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"JULIANE FONTES SEVERINO","crm":"MS0004494","pot":"C","phone":"67-98209-6367","city":"CAMPO GRANDE","conta":"CEON","esp":"Farmacia (BR)"},{"name":"JULIO ROBERTO CORREA","crm":"SP0030752","pot":"C","phone":"14-99798-9420","city":"MARILIA","conta":"UNIMED Marília","esp":"Hematologia (BR)"},{"name":"JUNIA RODRIGUES BRANDAO FRANCO","crm":"","pot":"C","phone":"13-98160-8661","city":"SÃO JOÃO DA BOA VISTA","conta":"Clinion","esp":"Hematologia (BR)"},{"name":"KAREN DARIANE BARBOSA DE VASCONCELOS","crm":"MG0060816","pot":"C","phone":"35-9857-3052","city":"ITAJUBÁ","conta":"Oncominas","esp":"Hematologia (BR)"},{"name":"KLEBER KOBAYASHI","crm":"MS0006294","pot":"C","phone":"67-99940-4149","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Farmacia (BR)"},{"name":"LARISSA TADEI DE MARQUI","crm":"SP0120705","pot":"C","phone":"","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"LILIAN ZORTEA","crm":"MS0002863","pot":"C","phone":"67-99285-1305","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Farmacia (BR)"},{"name":"LISA AQUARONI RICCI","crm":"SP0109006","pot":"B","phone":"15-99787-2900","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"LORENA BEDOTTI RIBEIRO","crm":"SP0158055","pot":"C","phone":"19-99373-9827","city":"CAMPINAS","conta":"SOnHe","esp":"Hematologia (BR)"},{"name":"LUCAS OLIVEIRA CANTADORI","crm":"SP0134571","pot":"B","phone":"14-98124-2886","city":"BOTUCATU","conta":"UNIMED Botucatu","esp":"Hematologia (BR)"},{"name":"LUCIANO CARVALHO CAMPOS","crm":"MG0030620","pot":"C","phone":"35-99931-8459","city":"LAVRAS","conta":"UNIMED Lavras","esp":"Hematologia (BR)"},{"name":"LUCIANO FUZZATO SILVA","crm":"SP0105298","pot":"B","phone":"19-99939-9355","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"LUÍS HENRIQUE MASCARENHAS MOREIRA","crm":"MS0002209","pot":"A","phone":"67-99981-7430","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Hematologia (BR)"},{"name":"LUIZ GUSTAVO RODRIGUES BARBOSA","crm":"SP0168761","pot":"C","phone":"14-98141-9491","city":"JAU","conta":"Hospital Amaral Carvalho","esp":"Hematologia (BR)"},{"name":"MARCELO AUGUSTO ARAUJO ASSUNCAO","crm":"MG0061475","pot":"C","phone":"31-99762-9558","city":"LAVRAS","conta":"Onco Lavras","esp":"Hematologia (BR)"},{"name":"MARCELO BERNARDINI ANTUNES","crm":"SP0104562","pot":"B","phone":"14-99792-3873","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"MARCELO DOS SANTOS SOUZA","crm":"MS0003287","pot":"C","phone":"67-99219-6811","city":"CAMPO GRANDE","conta":"UNIMED Campo Grande","esp":"Hematologia (BR)"},{"name":"MARCO TULIO CESTARI RODRIGUES","crm":"MS0010456","pot":"C","phone":"67-99913-0498","city":"CAMPO GRANDE","conta":"Prognóstica","esp":"Hematologia (BR)"},{"name":"MARCOS PAULO COLELLA","crm":"SP0115844","pot":"C","phone":"19-99672-9777","city":"CAMPINAS","conta":"Américas","esp":"Hematologia (BR)"},{"name":"MARCUS VINICIUS FRANZIN BIZZARO","crm":"SP0104373","pot":"C","phone":"16-99606-8878","city":"SAO CARLOS","conta":"UNIMED São Carlos","esp":"Hematologia (BR)"},{"name":"MARIA APARECIDA SANTOS PIRES","crm":"MS0001826","pot":"C","phone":"67-99971-5464","city":"DOURADOS","conta":"UNIMED Dourados","esp":"Hematologia (BR)"},{"name":"MARIA PAULA NALESSO CAMARGO","crm":"SP0130139","pot":"C","phone":"15-99828-2282","city":"SOROCABA","conta":"Clínica Devita","esp":"Hematologia (BR)"},{"name":"MARIAMA NAKAMOTO FERNANDES DOS SANTOS","crm":"SP0175995","pot":"B","phone":"17-99709-5757","city":"BRAGANÇA PAULISTA","conta":"Rede D'Or","esp":"Hematologia (BR)"},{"name":"MARIANA CRISTTINA LIMA DE FALCO","crm":"SP0199193","pot":"C","phone":"19-99318-3106","city":"MOGI MIRIM","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"MARILIA SOARES E SILVA ARCADIPANE","crm":"SP0130636","pot":"C","phone":"11-99659-2105","city":"JUNDIAÍ","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"MARINA MOSCA PEDROSO","crm":"SP0066536","pot":"C","phone":"19-99715-9343","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Farmacia (BR)"},{"name":"MARTA APARECIDA SOARES ROSSINI","crm":"SP0051528","pot":"C","phone":"19-99791-6553","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"MARTA MARIA FALSETTI","crm":"SP0064717","pot":"C","phone":"19-99782-0795","city":"MOGI GUAÇU","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"MELINA SALVI DIAS ATHAYDE","crm":"MG0046660","pot":"C","phone":"31-8636-6412","city":"POÇOS DE CALDAS","conta":"UNIMED Poços de Caldas","esp":"Hematologia (BR)"},{"name":"MICHELE KAMILA GALGANI AMARU","crm":"SP0152391","pot":"C","phone":"19-98159-4768","city":"SÃO JOÃO DA BOA VISTA","conta":"UNIMED Leste Paulista","esp":"Hematologia (BR)"},{"name":"MONICA DE MACEDO SILVA","crm":"MG0025086","pot":"C","phone":"","city":"ITAJUBÁ","conta":"UNIMED Itajubá","esp":"Hematologia (BR)"},{"name":"PAMELA RISARDI FRANCELIN","crm":"SP0162649","pot":"C","phone":"16-99706-4239","city":"SAO CARLOS","conta":"UNIMED São Carlos","esp":"Hematologia (BR)"},{"name":"PATRICIA GAMA","crm":"SP0080550","pot":"B","phone":"19-98314-7273","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"PAULA NATASHA RIBEIRO JONAS DE FARIA","crm":"MG0066565","pot":"B","phone":"35-99764-5849","city":"VARGINHA","conta":"Oncominas","esp":"Hematologia (BR)"},{"name":"PAULO EDUARDO DE SOUZA","crm":"SP0043194","pot":"C","phone":"","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"PAULO RIBEIRO CALIL","crm":"SP0085651","pot":"C","phone":"19-99608-5236","city":"RIO CLARO","conta":"UNIMED SBO/Americana","esp":"Hematologia (BR)"},{"name":"RENATA BALDISSERA CARDOSO","crm":"SP0073499","pot":"C","phone":"14-99854-3939","city":"MARILIA","conta":"UNIMED Marília","esp":"Hematologia (BR)"},{"name":"RICARDO DAVID FROTA","crm":"MG0031433","pot":"B","phone":"35-9969-7573","city":"VARGINHA","conta":"UNIMED Varginha","esp":"Hematologia (BR)"},{"name":"ROBENILSON ALMEIDA SOUZA","crm":"SP0097171","pot":"B","phone":"","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"ROGERIO CAMARA VALSANI","crm":"SP0044912","pot":"C","phone":"19-99604-6750","city":"SÃO JOÃO DA BOA VISTA","conta":"UNIMED Leste Paulista","esp":"Hematologia (BR)"},{"name":"ROSANA FERREIRA GOMES SALMAZO","crm":"MS0002830","pot":"C","phone":"67-99618-1927","city":"DOURADOS","conta":"Oncoclínica Dourados","esp":"Farmacia (BR)"},{"name":"ROSELI NUNES DA SILVEIRA ANTUNES","crm":"SP0073565","pot":"C","phone":"14-98121-8959","city":"MARILIA","conta":"UNIMED Marília","esp":"Hematologia (BR)"},{"name":"SAMIRA DE OLIVEIRA LAUAR","crm":"SP0055618","pot":"A","phone":"19-99771-8182","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"SONIA REGINA IANTAS","crm":"SP0062938","pot":"A","phone":"11-99654-1639","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"SORAIA TEIXEIRA ROMANINI","crm":"MS0005113","pot":"C","phone":"67-98154-0224","city":"CAMPO GRANDE","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"SULEY MARA CHADDAD VANCINE","crm":"SP0109239","pot":"C","phone":"11-99621-3922","city":"JUNDIAÍ","conta":"Consultório","esp":"Hematologia (BR)"},{"name":"SUZANA DE FRANCA RIBEIRO GONZAGA","crm":"SP0148118","pot":"B","phone":"11-95425-4245","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"SUZANA SILVA PRADO ZINCONE","crm":"MG0029613","pot":"C","phone":"35-99146-8499","city":"POÇOS DE CALDAS","conta":"UNIMED Poços de Caldas","esp":"Hematologia (BR)"},{"name":"VALTER ADOLPHO MASSAGLI FILHO","crm":"SP0121800","pot":"A","phone":"15-99779-0506","city":"SOROCABA","conta":"UNIMED Sorocaba","esp":"Hematologia (BR)"},{"name":"VANESSA MOURA COVEZZI","crm":"SP0080419","pot":"C","phone":"19-99378-7233","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Farmacia (BR)"},{"name":"VINICIUS BORGES GRILO","crm":"SP0130949","pot":"B","phone":"19-98431-1616","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"VINICIUS MARTINS NASCIMENTO","crm":"SP0163864","pot":"A","phone":"13-99716-3844","city":"CAMPINAS","conta":"UNIMED Campinas","esp":"Hematologia (BR)"},{"name":"VITOR VASQUEZ DOS SANTOS","crm":"SP0162252","pot":"C","phone":"17-99769-8366","city":"BAURU","conta":"UNIMED Bauru","esp":"Hematologia (BR)"},{"name":"WALTER ASSUNCAO GONCALVES","crm":"MS0008678","pot":"C","phone":"67-98186-7166","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Hematologia (BR)"},{"name":"WILLIAN PAIVA DA LUZ","crm":"MS0003713","pot":"C","phone":"67-98202-3177","city":"CAMPO GRANDE","conta":"CASSEMS","esp":"Farmacia (BR)"}];
 
 var SCHEDULE_DEF={"ALESSANDRA DA COSTA KILER CHIQUITO": {"days": {"MON": "T", "TUE": "T", "WED": "", "THU": "T", "FRI": ""}, "obs": "Agendamento no WhatsApp (19) 99601-6636"}, "ALINE SHIRATA": {"days": {"MON": "", "TUE": "T", "WED": "T", "THU": "T", "FRI": ""}, "obs": "Atende no Centro de Hematologia Sorocaba"}, "AMAURI GUIMARAES BARREIRO": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Nas terças após 14h no CAU (Centro de Atendimento UNIMED) R. Nico Duarte - Jardim do Ginasio, Poços de Caldas - MG, 37701-507"}, "ANA CLAUDIA CHIARI": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende na Neo Onco, prefere agendamento na UNIMED (11) 97662-0472"}, "ANA GABRIELA POVEDA BISMARA": {"days": {"MON": "", "TUE": "M", "WED": "T", "THU": "M", "FRI": ""}, "obs": "Atende na clínica Alevato (15) 99116-8362"}, "ANA PAULA VAZ DE CARVALHO": {"days": {"MON": "", "TUE": "", "WED": "M", "THU": "M", "FRI": ""}, "obs": "Atende na Devita"}, "ANDREZA LAMONICA": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "OK Atende no Vera Cruz e Beneficência"}, "ANTONIO PAULO SERVANTES": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK atende junto com Dr. Newton Polimeno"}, "ARIELLA CASSIA DE MOURA": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "", "FRI": "M"}, "obs": "Atende em São Roque e na clínica Alevato (15) 99116-8362"}, "ARLETE DELFINA MARQUES MAIA": {"days": {"MON": "", "TUE": "", "WED": "T", "THU": "T", "FRI": "T"}, "obs": "OK"}, "BARBARA DE CAMPOS": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Farmacêutica da UNIMED Campinas"}, "BEATRIZ ESPERANCA DE LEO TEDDE": {"days": {"MON": "M", "TUE": "", "WED": "M", "THU": "T", "FRI": "T"}, "obs": "seg 09h - qua 09h - qui e sex 14h"}, "BIANCA RUIZ LIMA": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "T", "FRI": ""}, "obs": "Atende no ITC"}, "BIANCA ZOCCA MOREIRA CALVILHO": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "M", "FRI": "T"}, "obs": "Agenda diretamente com ela"}, "BRUNA ADOLFO MESTIERI": {"days": {"MON": "", "TUE": "M", "WED": "DT", "THU": "", "FRI": ""}, "obs": "Secr. Stefani e Sandra, atende Clínica Mestieri Ter-Sex 13h"}, "CAMILA ALMEIDA DO AMARAL KRUZICH": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Ter-14h"}, "CAMILA GALATI ARAUJO": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende no COC e no CHH (Centro Médico) 19-3287-5079 Secr Priscila"}, "CAMILA HELENA GONZAGA DA SILVA": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "T", "FRI": "T"}, "obs": "Atende no IOS"}, "CAMILLA DELFINO DOS SANTOS": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende no COC e no CHH (Centro Médico) 19-3287-5079 Secr Priscila"}, "CAMILLA MARIA DE ALENCAR SARAIVA": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "T", "FRI": ""}, "obs": "Atende na Rua Anchieta, 670 às quintas no começo da tarde"}, "CARLOS EDUARDO ENGEL VELANO": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Está no CIOP quinzenalmente, próximo data é 30/03"}, "CARLOS WILSON DE ALENCAR CANO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende na CASSEMS e Onco Vitta"}, "CELSO RICARDO MARCONDES DOS SANTOS": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no Hosp 22 Outubro"}, "CHRISTIANE HATSUE NATORI": {"days": {"MON": "", "TUE": "", "WED": "M", "THU": "T", "FRI": ""}, "obs": "Seg Qua 09h"}, "CLAUDIA HELENA RUBI IVAN CARNIELLI": {"days": {"MON": "", "TUE": "DT", "WED": "DT", "THU": "", "FRI": ""}, "obs": "Atende R Peru, 636 - Sala 703 - Secr. Bárbara"}, "CLAUDIA MARIANA SOARES ASSATO": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no CDU Bauru - Rua Agenor Meira 12-34"}, "CLAUDIA TERESA DE OLIVEIRA": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "T", "FRI": ""}, "obs": "Atende na Al. Octavio Pinheiro Brizola 12-10, Bauru"}, "CLAUDIO RENATO CUNHA FREIRE": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Faz MM junto com Dra. Camila Kruzich no HFC"}, "DANIEL SALAS STEINBAUM": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende na Oncoclínica Seg 13h - Qui 7h30"}, "DEISE FERREIRA NANTES": {"days": {"MON": "T", "TUE": "DT", "WED": "", "THU": "M", "FRI": ""}, "obs": "Seg 14h"}, "DENISE BITTENCOURT SIQUEIRA": {"days": {"MON": "", "TUE": "M", "WED": "M", "THU": "", "FRI": ""}, "obs": "Atende na Oncominas de Três Corações"}, "DIRCEU EURILIO SILVA": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende na Oncominas Varginha a cada 15 dias"}, "EDER SANTANA NAVARRO": {"days": {"MON": "", "TUE": "T", "WED": "T", "THU": "", "FRI": ""}, "obs": "Atende na clínica Pró Hemo"}, "EDERSON ROBERTO DE MATTOS": {"days": {"MON": "T", "TUE": "T", "WED": "T", "THU": "", "FRI": ""}, "obs": "Atende na Rua das Palmeiras, 43"}, "ELAINE RODRIGUEIRO BELINI": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK, farmaceutica UNIMED Dourados"}, "ELCIO FARIA": {"days": {"MON": "", "TUE": "", "WED": "Ag", "THU": "", "FRI": ""}, "obs": "Atende no Hospital da Unimed Limeira"}, "EVENY CRISTINE LUNA DE OLIVEIRA": {"days": {"MON": "", "TUE": "T", "WED": "T", "THU": "T", "FRI": ""}, "obs": "OK, atende na clínica ITC"}, "FABIO DE OLIVEIRA MARTIN": {"days": {"MON": "M", "TUE": "", "WED": "", "THU": "M", "FRI": "M"}, "obs": "Atende na clínica Integrada Indaiatuba - Seg-Qui-Sex até 11h30"}, "FABIO JOSE DELLA PIAZZA": {"days": {"MON": "", "TUE": "", "WED": "DT", "THU": "", "FRI": ""}, "obs": "Atende na Clínica Coreon das 8h às 15h"}, "FAUSI PADILHA GONÇALVES": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK, farmaceutico da CASSEMS Dourados"}, "FERNANDO VIEIRA PERICOLE DE SOUZA": {"days": {"MON": "T", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "OK, atende na UNIMED"}, "GISLAINE BORBA OLIVEIRA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no CMC"}, "GIULIA MARIA HAKIM GOMES": {"days": {"MON": "DT", "TUE": "DT", "WED": "DT", "THU": "DT", "FRI": "DT"}, "obs": "OK, farmacêutica na clínica Devita"}, "GRAZZIELLA CURADO SIUFI": {"days": {"MON": "T", "TUE": "", "WED": "T", "THU": "", "FRI": ""}, "obs": "OK atende Seg-Ter-Qui 15h"}, "GUILHERME FELIPE DONNANGELO MARTINS": {"days": {"MON": "", "TUE": "DT", "WED": "M", "THU": "", "FRI": ""}, "obs": "OK"}, "GUSTAVO FERNANDO VERALDI ISMAEL": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK já falava"}, "ISOLMAR TADEU SCHETTERT": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK"}, "IVNA BALTAZAR FILGUEIRAS STUCCHI": {"days": {"MON": "M", "TUE": "M", "WED": "", "THU": "", "FRI": ""}, "obs": "OK atende na Oncocamp e no CMC"}, "JAIR ALVES BONFIM FILHO": {"days": {"MON": "T", "TUE": "M", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende Seg 14h -Qui 9h"}, "JAMILLE ELITA DE CASTRO CUNHA HERCULANI": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no SOnHe"}, "JIVIANE BEATRIZ CUNHA BARRETO DA SILVA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "23/11: OK, médica respondeu"}, "JOAO GUILHERME MARTINS LUSVARGHI": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Endereço site: Av. Gentil Messías-Kitate, 240 - sala 224 - Vila Cruz, Poços de Caldas - MG, 37701-528"}, "JOAO PAULO MARQUES BIGHETTI": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "14/02: estava saindo de férias e pediu para retornar em Abril"}, "JOAO VICTOR VEZALI COSTARDI": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no consultório R. Sete de Setembro, 979 - Alto Cafezal, Marília - SP, 17502-020"}, "JULIANA COZADI COUSO ROIZ OLIVEIRA SEBODE": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende na Oncominas Varginha e Campo Belo"}, "JULIANA LINO DE MATOS ROSA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no CHH (Centro Médico) 19-3287-5079 Secr Priscila"}, "JULIANE FONTES SEVERINO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK trabalha no Clínica CEON"}, "JULIO ROBERTO CORREA": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "M", "FRI": ""}, "obs": "Atende na Sta Casa"}, "JUNIA RODRIGUES BRANDAO FRANCO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Agendamento direto com ela"}, "KAREN DARIANE BARBOSA DE VASCONCELOS": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende na Oncominas Itajubá e Pouso Alegre"}, "KLEBER KOBAYASHI": {"days": {"MON": "DT", "TUE": "DT", "WED": "DT", "THU": "DT", "FRI": "DT"}, "obs": "OK, farmacêutica responsável na OncoVitta / Hominis"}, "LARISSA TADEI DE MARQUI": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende na Al. Octavio Pinheiro Brizola 12-10, Bauru"}, "LILIAN ZORTEA": {"days": {"MON": "DT", "TUE": "DT", "WED": "DT", "THU": "DT", "FRI": "DT"}, "obs": "OK, farmaceutica e compradora da clínica Prognóstica"}, "LISA AQUARONI RICCI": {"days": {"MON": "M", "TUE": "M", "WED": "M", "THU": "M", "FRI": ""}, "obs": "Atende no IOS de Seg à Qui 8h às 11h"}, "LORENA BEDOTTI RIBEIRO": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "Ag", "FRI": ""}, "obs": "Agenda almoços pelo WhatsApp"}, "LUCAS OLIVEIRA CANTADORI": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Agendar direto com ele"}, "LUCIANO CARVALHO CAMPOS": {"days": {"MON": "M", "TUE": "T", "WED": "T", "THU": "", "FRI": "M"}, "obs": "Atende R Antonio Goncalves De Faria, 114 - SALA 01 , Secr. Valeria"}, "LUCIANO FUZZATO SILVA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK agendado para 20/12"}, "LUÍS HENRIQUE MASCARENHAS MOREIRA": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende na Onco Vitta"}, "LUIZ GUSTAVO RODRIGUES BARBOSA": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "CHECAR"}, "MARCELO AUGUSTO ARAUJO ASSUNCAO": {"days": {"MON": "", "TUE": "", "WED": "M", "THU": "T", "FRI": ""}, "obs": "Atende qua manhã e qui tarde"}, "MARCELO BERNARDINI ANTUNES": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no NAIC"}, "MARCELO DOS SANTOS SOUZA": {"days": {"MON": "T", "TUE": "T", "WED": "", "THU": "", "FRI": "T"}, "obs": "OK atende Seg-Terc-Sex 14h"}, "MARCO TULIO CESTARI RODRIGUES": {"days": {"MON": "", "TUE": "", "WED": "M", "THU": "", "FRI": ""}, "obs": "Atende na clínica prognóstica"}, "MARCOS PAULO COLELLA": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no Madre Theodora às segundas 14h"}, "MARCUS VINICIUS FRANZIN BIZZARO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende na Advanze Oncologia"}, "MARIA APARECIDA SANTOS PIRES": {"days": {"MON": "", "TUE": "T", "WED": "T", "THU": "DT", "FRI": "M"}, "obs": "OK atende na Oncoclínica: Sex 8h e Clínica Santa Clara: Seg-Ter 14h / Qui DT"}, "MARIA PAULA NALESSO CAMARGO": {"days": {"MON": "", "TUE": "M", "WED": "T", "THU": "", "FRI": "M"}, "obs": "Atende na clínica DEVITA"}, "MARIAMA NAKAMOTO FERNANDES DOS SANTOS": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK, atende no Hemonúcleo do Hospital Univesitário São Francisco e no Hospital Novo Atibaia"}, "MARIANA CRISTTINA LIMA DE FALCO": {"days": {"MON": "DT", "TUE": "T", "WED": "DT", "THU": "DT", "FRI": "DT"}, "obs": "OK, exceto terça de manhã, todos os dias das 08h30 às 18h"}, "MARILIA SOARES E SILVA ARCADIPANE": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no COJ, chegar antes das 14h"}, "MARINA MOSCA PEDROSO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Farmacêutica da UNIMED Campinas"}, "MARTA APARECIDA SOARES ROSSINI": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "OK atende no CME Campinas"}, "MARTA MARIA FALSETTI": {"days": {"MON": "T", "TUE": "", "WED": "T", "THU": "", "FRI": ""}, "obs": "Atende Seg e Qua 14h clínica R Nicolau Falsetti 84"}, "MELINA SALVI DIAS ATHAYDE": {"days": {"MON": "T", "TUE": "", "WED": "M", "THU": "", "FRI": "T"}, "obs": "Qua 8h - Sex 14h, Atende na R Maranhao, 221 - Sala 47 - Centro, Poços de Caldas, Secr. Chayene (35) 3721-1180"}, "MICHELE KAMILA GALGANI AMARU": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "Agendar pelo Centro de Oncologia 19--3634-2102"}, "MONICA DE MACEDO SILVA": {"days": {"MON": "T", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende Seg a tarde na Av Bps, 253 - Secr. Luana"}, "PAMELA RISARDI FRANCELIN": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende na Advanze Oncologia"}, "PATRICIA GAMA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende no CHH (Centro Médico) 19-3287-5079 Secr Priscila"}, "PAULA NATASHA RIBEIRO JONAS DE FARIA": {"days": {"MON": "M", "TUE": "", "WED": "T", "THU": "M", "FRI": ""}, "obs": "Atende na Oncominas Varginha e Campo Belo"}, "PAULO EDUARDO DE SOUZA": {"days": {"MON": "T", "TUE": "T", "WED": "T", "THU": "M", "FRI": "T"}, "obs": "Atende na Amavita - Rua Rio Branco 13-74, Bauru"}, "PAULO RIBEIRO CALIL": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Atende na Sta. Casa de Rio Claro. Agendar c/ Claudia no fone 19-98843-7315"}, "RENATA BALDISSERA CARDOSO": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "M", "FRI": ""}, "obs": "Atende na Sta Casa"}, "RICARDO DAVID FROTA": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Agenda diretamente com ele"}, "ROGERIO CAMARA VALSANI": {"days": {"MON": "M", "TUE": "M", "WED": "", "THU": "M", "FRI": ""}, "obs": "Seg-Ter-Qui 11h"}, "ROSANA FERREIRA GOMES SALMAZO": {"days": {"MON": "DT", "TUE": "DT", "WED": "DT", "THU": "DT", "FRI": "DT"}, "obs": "Farmaceutica na Oncoclínica"}, "ROSELI NUNES DA SILVEIRA ANTUNES": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "T", "FRI": ""}, "obs": "Atende na Sta Casa"}, "SAMIRA DE OLIVEIRA LAUAR": {"days": {"MON": "T", "TUE": "", "WED": "T", "THU": "", "FRI": "T"}, "obs": "Atende na R TIRADENTES,446 - SALA 33 Seg-Qua-Sex 12h"}, "SONIA REGINA IANTAS": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "Ter 15h na R TIRADENTES,446 - SALA 33"}, "SORAIA TEIXEIRA ROMANINI": {"days": {"MON": "", "TUE": "", "WED": "M", "THU": "", "FRI": ""}, "obs": "OK atende na Onco Vitta"}, "SULEY MARA CHADDAD VANCINE": {"days": {"MON": "M", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "OK, atende na Hemo Análise | Rua Barão de Teffe 1000 - sala 113 - Jundiaí"}, "SUZANA DE FRANCA RIBEIRO GONZAGA": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no Centro de Hematologia Sorocaba"}, "SUZANA SILVA PRADO ZINCONE": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": "M"}, "obs": "Disse que é melhor às sextas feiras de manhã na Rua Minas Gerais, 280 - Sala 102"}, "VALTER ADOLPHO MASSAGLI FILHO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Sócio proprietário do Centro de Hematologia Sorocaba"}, "ROBENILSON ALMEIDA SOUZA": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Sócio proprietário do Centro de Hematologia Sorocaba"}, "VANESSA MOURA COVEZZI": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "Farmacêutica da UNIMED Campinas"}, "VINICIUS BORGES GRILO": {"days": {"MON": "", "TUE": "M", "WED": "", "THU": "", "FRI": ""}, "obs": "Ok atende no COC"}, "VINICIUS MARTINS NASCIMENTO": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK Atende no Vera Cruz e Beneficência"}, "VITOR VASQUEZ DOS SANTOS": {"days": {"MON": "", "TUE": "", "WED": "", "THU": "", "FRI": ""}, "obs": "Atende no NAIC"}, "WALTER ASSUNCAO GONCALVES": {"days": {"MON": "", "TUE": "T", "WED": "", "THU": "", "FRI": ""}, "obs": "OK"}, "WILLIAN PAIVA DA LUZ": {"days": {"MON": "Ag", "TUE": "Ag", "WED": "Ag", "THU": "Ag", "FRI": "Ag"}, "obs": "OK trabalha no Hospital CASSEMS"}};
-// CONTAS_DEF: valores base. O CSV de auditoria (cExtra.auditData) sempre sobrescreve.
-var CONTAS_DEF=[{conta:"UNIMED Campinas",scoreTam:3,scoreMom:3,scorePot:3,scoreEsp:2,scoreTotal:11,mat:1904,ytd:129,prioridade:"Prioridade Máxima"},{conta:"UNIMED Jundiaí",scoreTam:3,scoreMom:1,scorePot:3,scoreEsp:3,scoreTotal:10,mat:144,ytd:11,prioridade:"Prioridade Alta"},{conta:"Vera Cruz",scoreTam:3,scoreMom:1,scorePot:3,scoreEsp:3,scoreTotal:10,mat:108,ytd:14,prioridade:"Prioridade Alta"},{conta:"UNIMED Bauru",scoreTam:3,scoreMom:1,scorePot:2,scoreEsp:3,scoreTotal:9,mat:142,ytd:16,prioridade:"Prioridade Alta"},{conta:"UNIMED Sorocaba",scoreTam:3,scoreMom:1,scorePot:2,scoreEsp:3,scoreTotal:9,mat:139,ytd:11,prioridade:"Prioridade Alta"},{conta:"UNIMED Americana",scoreTam:3,scoreMom:1,scorePot:2,scoreEsp:3,scoreTotal:9,mat:102,ytd:0,prioridade:"Prioridade Alta"},{conta:"UNIMED Limeira",scoreTam:2,scoreMom:3,scorePot:2,scoreEsp:2,scoreTotal:9,mat:33,ytd:8,prioridade:"Prioridade Alta"},{conta:"Oncominas",scoreTam:2,scoreMom:1,scorePot:2,scoreEsp:3,scoreTotal:8,mat:50,ytd:0,prioridade:"Prioridade Média"},{conta:"UNIMED Varginha",scoreTam:2,scoreMom:2,scorePot:2,scoreEsp:2,scoreTotal:8,mat:49,ytd:3,prioridade:"Prioridade Média"},{conta:"UNIMED Piracicaba",scoreTam:2,scoreMom:2,scorePot:2,scoreEsp:2,scoreTotal:8,mat:52,ytd:5,prioridade:"Prioridade Média"},{conta:"CASSEMS",scoreTam:2,scoreMom:1,scorePot:2,scoreEsp:3,scoreTotal:8,mat:68,ytd:0,prioridade:"Prioridade Média"},{conta:"Prognóstica",scoreTam:2,scoreMom:1,scorePot:2,scoreEsp:2,scoreTotal:7,mat:40,ytd:0,prioridade:"Prioridade Média"},{conta:"UNIMED São Carlos",scoreTam:2,scoreMom:1,scorePot:2,scoreEsp:2,scoreTotal:7,mat:39,ytd:0,prioridade:"Prioridade Média"},{conta:"UNIMED Rio Claro",scoreTam:2,scoreMom:2,scorePot:1,scoreEsp:2,scoreTotal:7,mat:30,ytd:3,prioridade:"Prioridade Média"},{conta:"Centro de Hematologia Sorocaba",scoreTam:1,scoreMom:3,scorePot:1,scoreEsp:2,scoreTotal:7,mat:11,ytd:11,prioridade:"Prioridade Média"},{conta:"UNIMED Dourados",scoreTam:2,scoreMom:1,scorePot:1,scoreEsp:2,scoreTotal:6,mat:36,ytd:0,prioridade:"Monitoramento"},{conta:"UNIMED Marília",scoreTam:2,scoreMom:1,scorePot:1,scoreEsp:2,scoreTotal:6,mat:36,ytd:0,prioridade:"Monitoramento"},{conta:"UNIMED Campo Grande",scoreTam:2,scoreMom:2,scorePot:1,scoreEsp:1,scoreTotal:6,mat:40,ytd:0,prioridade:"Monitoramento"},{conta:"UNIMED Poços de Caldas",scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:2,scoreTotal:5,mat:25,ytd:0,prioridade:"Monitoramento"},{conta:"Consultório",scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:1,scoreTotal:4,mat:0,ytd:0,prioridade:"Monitoramento"}];
+// CONTAS_DEF: lista-base de contas (nome e prioridade).
+var CONTAS_DEF=[{conta:"UNIMED Campinas",prioridade:"Prioridade Máxima"},{conta:"UNIMED Jundiaí",prioridade:"Prioridade Alta"},{conta:"Vera Cruz",prioridade:"Prioridade Alta"},{conta:"UNIMED Bauru",prioridade:"Prioridade Alta"},{conta:"UNIMED Sorocaba",prioridade:"Prioridade Alta"},{conta:"UNIMED Americana",prioridade:"Prioridade Alta"},{conta:"UNIMED Limeira",prioridade:"Prioridade Alta"},{conta:"Oncominas",prioridade:"Prioridade Média"},{conta:"UNIMED Varginha",prioridade:"Prioridade Média"},{conta:"UNIMED Piracicaba",prioridade:"Prioridade Média"},{conta:"CASSEMS",prioridade:"Prioridade Média"},{conta:"Prognóstica",prioridade:"Prioridade Média"},{conta:"UNIMED São Carlos",prioridade:"Prioridade Média"},{conta:"UNIMED Rio Claro",prioridade:"Prioridade Média"},{conta:"Centro de Hematologia Sorocaba",prioridade:"Prioridade Média"},{conta:"UNIMED Dourados",prioridade:"Monitoramento"},{conta:"UNIMED Marília",prioridade:"Monitoramento"},{conta:"UNIMED Campo Grande",prioridade:"Monitoramento"},{conta:"UNIMED Poços de Caldas",prioridade:"Monitoramento"},{conta:"Consultório",prioridade:"Monitoramento"}];
 
 // ══════════ STATE ══════════
 // E-mails dos médicos [nome, CRM, e-mail] — preenchidos nos cadastros que ainda não têm e-mail (nunca sobrescreve o que já foi digitado)
@@ -952,12 +928,8 @@ function initListener(){
       docAgenda=data.docAgenda||{};
       if(data.budget)budget=data.budget;
       cExtra=fbDecodeCExtra(data.cExtra||{});
-      // Mescla auditStore (nó isolado) no cExtra — auditStore nunca é sobrescrito por persist() normal
-      var auditStore=fbDecodeCExtra(data.auditStore||{});
-      for(var ck in auditStore){
-        if(!cExtra[ck])cExtra[ck]={};
-        cExtra[ck].auditData=auditStore[ck];
-      }
+      // Auditoria de mercado foi descontinuada (a análise agora é feita só no painel externo): descarta os dados antigos do cExtra
+      for(var _ck in cExtra){if(cExtra[_ck]&&cExtra[_ck].auditData)delete cExtra[_ck].auditData;}
       // Config da calculadora (preços editáveis + parâmetros)
       if(data.calcConfig)applyCalcConfig(data.calcConfig);
       // Limpeza: uma versão antiga chegou a salvar a chave da IA no Firebase (banco público).
@@ -1073,14 +1045,6 @@ function budInvestimentoConta(contaNome){
 }
 
 // Calcula ritmo: YTD normalizado pelo mês atual vs MAT esperado
-function calcRitmoConta(ytd,mat){
-  if(!mat||mat===0)return ytd>0?999:0;
-  var mes=new Date().getMonth()+1; // 1-12
-  var esperado=mat/12*mes;
-  return esperado>0?Math.round(ytd/esperado*100):0;
-}
-
-function bar(label,val){return'<div class="sbar-r"><span class="sbar-lbl">'+label+'</span><div class="sbar-out"><div class="sbar-in" style="width:'+(Math.max(0,Math.min(3,val||0))/3*100)+'%"></div></div><span class="sbar-v">'+(val||0)+'</span></div>';}
 function toggleCc(i){var el=document.getElementById('cc'+i);if(el)el.classList.toggle('open');}
 
 // ── Preserva estado aberto dos cards durante re-render ──
@@ -1113,17 +1077,8 @@ function calcContaFlagScore(ext){
   return s;
 }
 function getContaData(ct){
-  // aplica overrides de auditoria salvas em cExtra
-  var ext=cExtra[ct.conta]||{},ad=ext.auditData||{};
-  var tam=ad.scoreTam!=null?parseInt(ad.scoreTam):ct.scoreTam;
-  var mom=ad.scoreMom!=null?parseInt(ad.scoreMom):ct.scoreMom;
-  var pot=ad.scorePot!=null?parseInt(ad.scorePot):ct.scorePot;
-  var esp=ad.scoreEsp!=null?parseInt(ad.scoreEsp):ct.scoreEsp;
-  var mat=ad.mat!=null?parseFloat(ad.mat):ct.mat;
-  var ytd=ad.ytd!=null?parseFloat(ad.ytd):ct.ytd;
-  var scoreAudit=tam+mom+pot+esp;
-  var flagScore=calcContaFlagScore(ext);
-  return{tam:tam,mom:mom,pot:pot,esp:esp,mat:mat,ytd:ytd,scoreAudit:scoreAudit,flagScore:flagScore,scoreTotal:scoreAudit+flagScore};
+  var flagScore=calcContaFlagScore(cExtra[ct.conta]||{});
+  return{flagScore:flagScore,scoreTotal:flagScore};
 }
 
 // ══════════ HELPERS ══════════
@@ -1620,74 +1575,10 @@ function closeDelOv(){document.getElementById('delOv').classList.remove('on');}
 function confirmDel(){if(delType==='doc')docs.splice(delIdx,1);else{mats.splice(delIdx,1);if(activeMat>=mats.length)activeMat=-1;renderMats();renderInsights();}persist();closeDelOv();}
 
 // ══════════ CONTAS ══════════
-function fmtGrowth(ant,atu){
-  if(!ant||!atu)return '';
-  var pct=Math.round((atu-ant)/ant*100);
-  return '<span style="font-size:10px;font-weight:700;color:'+(pct>=0?'#16a34a':'#dc2626')+';margin-left:4px;">'+(pct>=0?'+':'')+pct+'%</span>';
-}
-function prodBarHtml(label,color,data){
-  if(!data)return '';
-  var matAtu=Math.round(data.matAtu||0),matAnt=Math.round(data.matAnt||0);
-  var ytdAtu=Math.round(data.ytdAtu||0),ytdAnt=Math.round(data.ytdAnt||0);
-  var maxVal=Math.max(matAtu,matAnt,1);
-  var pctAtu=Math.round(matAtu/maxVal*100);
-  var pctAnt=Math.round(matAnt/maxVal*100);
-  function growthTag(ant,atu){
-    if(!ant&&!atu)return '<span style="font-size:10px;color:#bbb;">—</span>';
-    if(!ant)return '<span style="font-size:10px;font-weight:700;color:#16a34a;">novo</span>';
-    var pct=Math.round((atu-ant)/ant*100);
-    var col=pct>0?'#16a34a':pct<0?'#dc2626':'#888';
-    return '<span style="font-size:10px;font-weight:700;color:'+col+';">'+(pct>0?'↑':pct<0?'↓':'=')+Math.abs(pct)+'%</span>';
-  }
-  return '<div style="margin-bottom:8px;">'+
-    '<div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">'+
-      '<span style="width:72px;font-size:11px;font-weight:700;color:'+color+';flex-shrink:0;">'+label+'</span>'+
-      '<span style="font-size:11px;flex:1;">'+
-        '<b>MAT</b> <span style="color:#888;">'+matAnt.toLocaleString('pt-BR')+'</span>'+
-        ' → <span style="font-weight:700;">'+matAtu.toLocaleString('pt-BR')+'</span> '+
-        growthTag(matAnt,matAtu)+
-        '<span style="margin-left:10px;color:#bbb;">|</span> '+
-        '<b>YTD</b> <span style="color:#888;">'+ytdAnt.toLocaleString('pt-BR')+'</span>'+
-        ' → <span style="font-weight:700;">'+ytdAtu.toLocaleString('pt-BR')+'</span> '+
-        growthTag(ytdAnt,ytdAtu)+
-      '</span>'+
-    '</div>'+
-    '<div style="position:relative;height:6px;border-radius:4px;background:#f0f0f0;overflow:hidden;">'+
-      '<div style="position:absolute;left:0;top:0;width:'+pctAnt+'%;height:100%;background:#ddd;border-radius:4px;"></div>'+
-      '<div style="position:absolute;left:0;top:0;width:'+pctAtu+'%;height:100%;background:'+color+';border-radius:4px;opacity:.85;"></div>'+
-    '</div>'+
-  '</div>';
-}
-function buildProdHtml(ad){
-  if(!ad||(!ad.sarclisa&&!ad.dalinvi&&!ad.darzalex))return '';
-  // Quando o relatório trouxe a via de administração separada (IV/SC), mostra uma linha
-  // para cada em vez de um total único — senão (dado antigo, sem via), mostra combinado.
-  var dalHtml;
-  var routes=ad.dalinvi&&ad.dalinvi.routes;
-  if(routes&&(routes.iv||routes.sc)){
-    dalHtml=prodBarHtml('Dalinvi IV','#0891b2',routes.iv)+prodBarHtml('Dalinvi SC','#0e7490',routes.sc);
-  } else {
-    dalHtml=prodBarHtml('Dalinvi','#0891b2',ad.dalinvi);
-  }
-  return '<div style="background:#f8f8ff;border:1px solid #e0e7ff;border-radius:10px;padding:10px 12px;margin:6px 0;">'+
-    '<div style="font-size:11px;font-weight:700;color:#6d28d9;margin-bottom:8px;">📦 Auditoria de Mercado (caixas)</div>'+
-    prodBarHtml('Sarclisa','#7c3aed',ad.sarclisa)+
-    dalHtml+
-    prodBarHtml('Darzalex','#dc2626',ad.darzalex)+
-  '</div>';
-}
 function renderContas(){
   var cdMap={};for(var i=0;i<docs.length;i++){var d=docs[i],c=d.conta||'Sem conta';if(!cdMap[c])cdMap[c]=[];cdMap[c].push(d);}
   var contas=CONTAS_DEF.slice();
-  for(var cn in cdMap){var found=false;for(var j=0;j<contas.length;j++){if(contas[j].conta===cn){found=true;break;}}if(!found)contas.push({conta:cn,scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:1,scoreTotal:4,mat:0,ytd:0,prioridade:'Monitoramento'});}
-
-  // Sobrescrever com dados de auditoria se existirem (fix: UNIMED Campinas e similares com auditData)
-  for(var contaNome in cExtra){
-    if(cExtra[contaNome].auditData){
-      var aidx=contas.findIndex(function(c){return c.conta===contaNome;});
-      if(aidx>=0)contas[aidx]=Object.assign({},contas[aidx],{_auditData:cExtra[contaNome].auditData});
-    }
-  }
+  for(var cn in cdMap){var found=false;for(var j=0;j<contas.length;j++){if(contas[j].conta===cn){found=true;break;}}if(!found)contas.push({conta:cn,prioridade:'Monitoramento'});}
 
   // Filtro por busca
   var q=(document.getElementById('contaSrch')||{}).value;
@@ -1698,32 +1589,13 @@ function renderContas(){
   var prioFil=(document.getElementById('contaPrio')||{}).value||'';
   if(prioFil)contas=contas.filter(function(ct){return ct.prioridade===prioFil;});
 
-  // Filtro por produto (dados OncoTracking)
-  var prodFil=(document.getElementById('contaProd')||{}).value||'';
-  if(prodFil){
-    contas=contas.filter(function(ct){
-      var ad=(cExtra[ct.conta]&&cExtra[ct.conta].auditData)||{};
-      var hasSar=!!(ad.sarclisa&&((ad.sarclisa.matAtu||0)>0||(ad.sarclisa.ytdAtu||0)>0));
-      var hasDal=!!(ad.dalinvi&&((ad.dalinvi.matAtu||0)>0||(ad.dalinvi.ytdAtu||0)>0));
-      if(prodFil==='sarclisa')return hasSar;
-      if(prodFil==='dalinvi')return hasDal;
-      if(prodFil==='both')return hasSar&&hasDal;
-      if(prodFil==='none')return !hasSar&&!hasDal;
-      return true;
-    });
-  }
-
   // Ordenação — AGORA USANDO getContaData() CORRETAMENTE
   var sv=(document.getElementById('contaSort')||{}).value||'score';
   contas.sort(function(a,b){
     var da=getContaData(a),db=getContaData(b);
     if(sv==='score')return db.scoreTotal-da.scoreTotal;
-    if(sv==='scoreAudit')return db.scoreAudit-da.scoreAudit;
     if(sv==='nome')return a.conta.localeCompare(b.conta);
-    if(sv==='mat')return db.mat-da.mat;  // ← AQUI: usa db.mat e da.mat (já pega de cExtra)
-    if(sv==='ytd')return db.ytd-da.ytd;
     if(sv==='investimento')return budInvestimentoConta(b.conta)-budInvestimentoConta(a.conta);
-    if(sv==='ritmo')return calcRitmoConta(db.ytd,db.mat)-calcRitmoConta(da.ytd,da.mat);
     return db.scoreTotal-da.scoreTotal;
   });priCol={'Prioridade Máxima':'r1','Prioridade Alta':'r2','Prioridade Média':'r3','Monitoramento':'rn'};
   var html='';
@@ -1739,23 +1611,6 @@ function renderContas(){
     var rk=idx<3?['🥇','🥈','🥉'][idx]:'#'+(idx+1);
     var deltaSign=cd.flagScore>0?'+':cd.flagScore<0?'':'';
     var deltaCls=cd.flagScore>0?'pos':cd.flagScore<0?'neg':'zero';
-
-    // Barras de auditoria
-    var barsHtml='<div class="sbars">'+bar('Tamanho',cd.tam)+bar('Momento',cd.mom)+bar('Pot.estrat.',cd.pot)+bar('Espaço',cd.esp)+'</div>';
-
-    // Produto MAT/YTD bars (novo formato IMS)
-    var ad=ext.auditData||{};
-    var prodHtml=buildProdHtml(ad);
-
-    // Badge de mercado para o header colapsado (MAT ATU de cada produto)
-    var mktBadge='';
-    if(ad.sarclisa||ad.dalinvi||ad.darzalex){
-      var parts=[];
-      if(ad.sarclisa)parts.push('<span style="color:#7c3aed;font-weight:700;">Sar '+Math.round(ad.sarclisa.matAtu||0)+'</span>');
-      if(ad.dalinvi)parts.push('<span style="color:#0891b2;font-weight:700;">Dal '+Math.round(ad.dalinvi.matAtu||0)+'</span>');
-      if(ad.darzalex)parts.push('<span style="color:#dc2626;font-weight:700;">Dar '+Math.round(ad.darzalex.matAtu||0)+'</span>');
-      mktBadge=' · 📦 '+parts.join('<span style="color:#bbb;"> | </span>');
-    }
 
     // Marcadores globais
     var flagKeys=Object.keys(CONTA_FLAGS);
@@ -1818,12 +1673,11 @@ function renderContas(){
         '<div class="crank '+rc+'">'+rk+'</div>'+
         '<div class="ccard-main">'+
           '<div class="ccard-name">'+esc(ct.conta)+'</div>'+
-          '<div class="ccard-sub">MAT '+cd.mat+' · YTD '+cd.ytd+' · '+cdocs.length+' méd · A:'+pA+' B:'+pB+' C:'+pC+mktBadge+'</div>'+
+          '<div class="ccard-sub">'+cdocs.length+' méd · A:'+pA+' B:'+pB+' C:'+pC+'</div>'+
         '</div>'+
         '<div class="ccard-right">'+
           (cd.flagScore!==0?'<div class="cscore-delta '+deltaCls+'">'+deltaSign+cd.flagScore+'</div>':'')+
           '<div class="cscore-box">'+
-            '<div class="cscore-audit">'+cd.scoreAudit+'</div>'+
             '<div class="cscore-total">'+cd.scoreTotal+'</div>'+
             '<div class="cscore-lbl">total</div>'+
           '</div>'+
@@ -1831,13 +1685,7 @@ function renderContas(){
         '<button class="cchev">▼</button>'+
       '</div>'+
       '<div class="ccard-body">'+
-        '<div class="cinfo-row" onclick="event.stopPropagation()">'+
-          '<span><b>Tamanho:</b> '+cd.tam+'/3</span>'+
-          '<span><b>Momento:</b> '+cd.mom+'/3</span>'+
-          '<span><b>Pot.Estrat.:</b> '+cd.pot+'/3</span>'+
-          '<span><b>Espaço:</b> '+cd.esp+'/3</span>'+
-        '</div>'+
-        barsHtml+prodHtml+cmkHtml+barrHtml+
+        cmkHtml+barrHtml+
         '<div class="cdoc-list">'+
           '<div style="display:flex;align-items:center;margin-bottom:6px;">'+
             '<div class="cdoc-title" style="margin-bottom:0;">Médicos ('+cdocs.length+')</div>'+
@@ -2002,11 +1850,9 @@ function renderContaInPlace(contaNome){
     var barrChipsEl=bodyEl.querySelector('.barr-chips');
     if(barrChipsEl)barrChipsEl.innerHTML=bchips;
     var cdBase=null;for(var _ci=0;_ci<CONTAS_DEF.length;_ci++){if(CONTAS_DEF[_ci].conta===contaNome){cdBase=CONTAS_DEF[_ci];break;}}
-    if(!cdBase)cdBase={conta:contaNome,scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:1,scoreTotal:4,mat:0,ytd:0};
+    if(!cdBase)cdBase={conta:contaNome};
     var cd=getContaData(cdBase);
-    var scoreAuditEl=cards[ci].querySelector('.cscore-audit');
     var scoreTotalEl=cards[ci].querySelector('.cscore-total');
-    if(scoreAuditEl)scoreAuditEl.textContent=cd.scoreAudit;
     if(scoreTotalEl)scoreTotalEl.textContent=cd.scoreTotal;
     break;
   }
@@ -2018,10 +1864,6 @@ function openNewContaModal(){
   document.getElementById('nc_nome').value='';
   document.getElementById('nc_cidade').value='';
   document.getElementById('nc_prio').value='Monitoramento';
-  document.getElementById('nc_tam').value=2;
-  document.getElementById('nc_mom').value=2;
-  document.getElementById('nc_pot').value=2;
-  document.getElementById('nc_esp').value=2;
   document.getElementById('newContaOv').classList.add('on');
 }
 function closeNewContaModal(){document.getElementById('newContaOv').classList.remove('on');}
@@ -2029,22 +1871,14 @@ function saveNewConta(){
   var nome=document.getElementById('nc_nome').value.trim();
   if(!nome){alert('Informe o nome da conta.');return;}
   for(var i=0;i<CONTAS_DEF.length;i++){if(CONTAS_DEF[i].conta===nome){alert('Conta "'+nome+'" já existe.');return;}}
-  var tam=parseInt(document.getElementById('nc_tam').value)||2;
-  var mom=parseInt(document.getElementById('nc_mom').value)||2;
-  var pot=parseInt(document.getElementById('nc_pot').value)||2;
-  var esp=parseInt(document.getElementById('nc_esp').value)||2;
   var prio=document.getElementById('nc_prio').value;
   var cidade=document.getElementById('nc_cidade').value.trim();
   var cnpj=(document.getElementById('nc_cnpj')||{}).value;
   cnpj=cnpj?cnpj.trim():'';
-  CONTAS_DEF.push({conta:nome,cidade:cidade,cnpj:cnpj,scoreTam:tam,scoreMom:mom,scorePot:pot,scoreEsp:esp,scoreTotal:tam+mom+pot+esp,mat:0,ytd:0,prioridade:prio});
+  CONTAS_DEF.push({conta:nome,cidade:cidade,cnpj:cnpj,prioridade:prio});
   if(!cExtra[nome])cExtra[nome]={};
-  cExtra[nome].auditData={scoreTam:tam,scoreMom:mom,scorePot:pot,scoreEsp:esp,mat:0,ytd:0};
   saveContasCustom();
   persist();
-  var auditPayload={};
-  for(var ak in cExtra){if(cExtra[ak]&&cExtra[ak].auditData)auditPayload[fbEncodeKey(ak)]=cExtra[ak].auditData;}
-  dbRef.child('auditStore').set(auditPayload).catch(function(e){console.error('auditStore:',e);});
   closeNewContaModal();
   renderContas();
   alert('✅ Conta "'+nome+'" criada!');
@@ -2058,9 +1892,6 @@ function saveContasCustom(){
       conta:c.conta,
       cidade:c.cidade||'',
       cnpj:c.cnpj||'',
-      scoreTam:c.scoreTam||1,scoreMom:c.scoreMom||1,scorePot:c.scorePot||1,scoreEsp:c.scoreEsp||1,
-      scoreTotal:c.scoreTotal||((c.scoreTam||1)+(c.scoreMom||1)+(c.scorePot||1)+(c.scoreEsp||1)),
-      mat:c.mat||0,ytd:c.ytd||0,
       prioridade:c.prioridade||'Monitoramento'
     };
   });
@@ -2294,37 +2125,7 @@ function renderRadar(){
   html+=renderDecisaoHTML();
 
   var allContas=CONTAS_DEF.slice();
-  for(var cn in cExtra){var f=false;for(var j=0;j<allContas.length;j++){if(allContas[j].conta===cn){f=true;break;}}if(!f)allContas.push({conta:cn,scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:1,scoreTotal:4,mat:0,ytd:0,prioridade:'Monitoramento'});}
-
-  // ── BLOCO 2: Potencial inexplorado por conta ──
-  var potencial=[];
-  for(var i=0;i<allContas.length;i++){
-    var ct2=allContas[i];
-    var cd2=getContaData(ct2);
-    var inv2=budInvestimentoConta(ct2.conta);
-    var ritmo2=calcRitmoConta(cd2.ytd,cd2.mat);
-    // Alto MAT, ritmo baixo e pouco ou nenhum investimento = oportunidade
-    if(cd2.mat>=30&&ritmo2<60&&inv2<500){
-      var gap=Math.max(0,Math.round(cd2.mat*0.8)-cd2.ytd); // estimativa do potencial não capturado
-      potencial.push({conta:ct2.conta,mat:cd2.mat,ytd:cd2.ytd,inv:inv2,ritmo:ritmo2,gap:gap,score:cd2.scoreTotal});
-    }
-  }
-  if(potencial.length){
-    potencial.sort(function(a,b){return b.mat-a.mat;});
-    var rowsPot='';
-    potencial.slice(0,6).forEach(function(c){
-      rowsPot+='<div class="dec-row">'+
-        '<div class="dec-name">'+esc(c.conta)+'</div>'+
-        '<span class="signal sig-warn">Ritmo '+c.ritmo+'%</span>'+
-        '<div style="font-size:11px;color:#888;flex-shrink:0;">MAT '+c.mat+' · YTD '+c.ytd+'</div>'+
-        (c.inv>0?'<div style="font-size:11px;font-weight:700;color:#6d28d9;flex-shrink:0;">'+fmtBRL(c.inv)+'</div>':'<div style="font-size:10px;color:#ccc;flex-shrink:0;">sem inv.</div>')+
-      '</div>';
-    });
-    html+='<div class="dec-card">'+
-      '<h3>🔍 Potencial Inexplorado</h3>'+
-      '<div class="sub">Contas com MAT alto (≥30 cx), ritmo &lt;60% e pouco investimento. São as maiores oportunidades de crescimento.</div>'+
-      rowsPot+'</div>';
-  }
+  for(var cn in cExtra){var f=false;for(var j=0;j<allContas.length;j++){if(allContas[j].conta===cn){f=true;break;}}if(!f)allContas.push({conta:cn,prioridade:'Monitoramento'});}
 
   // ── BLOCO SEMÁFORO: Interações por médico ──
   var semAll=docs.map(function(d,i){
@@ -3367,26 +3168,16 @@ function exportBudCSV(){
 function exportContasCSV(){
   var cdMap={};for(var i=0;i<docs.length;i++){var d=docs[i],c=d.conta||'Sem conta';if(!cdMap[c])cdMap[c]=[];cdMap[c].push(d.name);}
   var contas=CONTAS_DEF.slice();
-  for(var cn in cdMap){var found=false;for(var j=0;j<contas.length;j++){if(contas[j].conta===cn){found=true;break;}}if(!found)contas.push({conta:cn,scoreTam:1,scoreMom:1,scorePot:1,scoreEsp:1,scoreTotal:4,mat:0,ytd:0,prioridade:'Monitoramento'});}
-  var hd=['Conta','Prioridade','Score Total','Tam','Moment','Pot','Esp','MAT Anterior','YTD Atual','Sarclisa MAT','Sarclisa YTD','Dalinvi MAT','Dalinvi YTD','Médicos','Investimento Budget','Marcadores','Barreiras'];
+  for(var cn in cdMap){var found=false;for(var j=0;j<contas.length;j++){if(contas[j].conta===cn){found=true;break;}}if(!found)contas.push({conta:cn,prioridade:'Monitoramento'});}
+  var hd=['Conta','Prioridade','Score Total','Médicos','Investimento Budget','Marcadores','Barreiras'];
   var rows=[hd];
   contas.forEach(function(ct){
-    var ext=cExtra[ct.conta]||{},ad=ext.auditData||{};
-    var tam=ad.scoreTam!=null?parseInt(ad.scoreTam):ct.scoreTam;
-    var mom=ad.scoreMom!=null?parseInt(ad.scoreMom):ct.scoreMom;
-    var pot=ad.scorePot!=null?parseInt(ad.scorePot):ct.scorePot;
-    var esp=ad.scoreEsp!=null?parseInt(ad.scoreEsp):ct.scoreEsp;
-    var matAnt=ad.sarclisa?Math.round(ad.sarclisa.matAnt||0):Math.round(ct.mat||0);
-    var ytdAtu=ad.sarclisa?Math.round(ad.sarclisa.ytdAtu||0):Math.round(ct.ytd||0);
-    var sarMat=ad.sarclisa?Math.round(ad.sarclisa.matAtu||0):0;
-    var sarYtd=ad.sarclisa?Math.round(ad.sarclisa.ytdAtu||0):0;
-    var dalMat=ad.dalinvi?Math.round(ad.dalinvi.matAtu||0):0;
-    var dalYtd=ad.dalinvi?Math.round(ad.dalinvi.ytdAtu||0):0;
+    var ext=cExtra[ct.conta]||{};
     var medicos=(cdMap[ct.conta]||[]).join(' | ');
     var invest=budInvestimentoConta(ct.conta).toFixed(2).replace('.',',');
     var flags=(ext.flags||[]).join(' | ');
     var barreiras=(ext.barreiras||[]).join(' | ');
-    rows.push([ct.conta,ct.prioridade||'',tam+mom+pot+esp,tam,mom,pot,esp,matAnt,ytdAtu,sarMat,sarYtd,dalMat,dalYtd,medicos,invest,flags,barreiras]);
+    rows.push([ct.conta,ct.prioridade||'',calcContaFlagScore(ext),medicos,invest,flags,barreiras]);
   });
   _dlCSV(rows,'contas-sarclisa-'+new Date().toISOString().slice(0,10)+'.csv');
 }
